@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rakesh Das — Creative Designer & Visual Storyteller</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#050505',
+                        secondaryBg: '#0D0D0D',
+                        cardBg: '#121212',
+                        accent: '#6366f1',
+                        accentGlow: 'rgba(99, 102, 241, 0.4)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Three.js for 3D Hero Element -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050505;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #222;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #333;
+        }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+            z-index: 9999;
+            mix-blend-mode: difference;
+        }
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ffffff;
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: width 0.2s, height 0.2s, border-color 0.2s;
+        }
+
+        /* Marquee Animation */
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: flex;
+            width: 200%;
+            animation: marquee 25s linear infinite;
+        }
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+
+        /* Glow utilities */
+        .glow-effect {
+            box-shadow: 0 0 40px -10px rgba(99, 102, 241, 0.25);
+        }
+        .card-hover-border {
+            position: relative;
+            overflow: hidden;
+        }
+        .card-hover-border::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: border-color 0.3s ease;
+            pointer-events: none;
+            border-radius: inherit;
+        }
+        .card-hover-border:hover::after {
+            border-color: rgba(99, 102, 241, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-darkBg text-white font-sans selection:bg-indigo-500 selection:text-white antialiased overflow-x-hidden">
+
+    <!-- Custom Cursor Elements -->
+    <div id="cursor-dot" class="custom-cursor cursor-dot hidden md:block"></div>
+    <div id="cursor-outline" class="custom-cursor cursor-outline hidden md:block"></div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 z-50 bg-darkBg flex flex-col items-center justify-center transition-opacity duration-700">
+        <div class="text-4xl md:text-6xl font-heading font-bold tracking-wider mb-4">RDS<span class="text-indigo-500">.</span></div>
+        <div class="text-neutral-400 font-medium tracking-widest text-sm uppercase mb-8">Creative Designer & Visual Storyteller</div>
+        <div class="w-48 h-[2px] bg-neutral-800 rounded-full overflow-hidden">
+            <div id="loading-bar" class="w-0 h-full bg-indigo-500 transition-all duration-300"></div>
+        </div>
+        <div id="loading-text" class="mt-4 text-xs text-neutral-500 font-mono">0%</div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header class="fixed top-0 left-0 w-full z-40 transition-all duration-300 py-5 px-6 md:px-12 backdrop-blur-md bg-darkBg/60 border-b border-white/5" id="navbar">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <a href="#" class="text-2xl font-heading font-bold tracking-tight text-white hover:text-indigo-400 transition-colors">
+                RDS<span class="text-indigo-500">.</span>
+            </a>
+            
+            <nav class="hidden lg:flex items-center space-x-8 text-sm font-medium text-neutral-300">
+                <a href="#about" class="hover:text-white transition-colors">About</a>
+                <a href="#services" class="hover:text-white transition-colors">Services</a>
+                <a href="#work" class="hover:text-white transition-colors">Work</a>
+                <a href="#motion" class="hover:text-white transition-colors">Motion</a>
+                <a href="#uiux" class="hover:text-white transition-colors">UI/UX</a>
+                <a href="#process" class="hover:text-white transition-colors">Process</a>
+                <a href="#contact" class="hover:text-white transition-colors">Contact</a>
+            </nav>
+
+            <div class="hidden lg:flex items-center space-x-4">
+                <a href="#contact" class="px-5 py-2.5 rounded-full bg-white text-darkBg font-semibold text-sm hover:bg-indigo-500 hover:text-white transition-all duration-300 flex items-center space-x-2 group">
+                    <span>LET'S TALK</span>
+                    <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                </a>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button id="menu-btn" class="lg:hidden text-white text-2xl focus:outline-none">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 z-50 bg-darkBg/95 backdrop-blur-xl flex flex-col items-center justify-center space-y-6 text-xl font-heading opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden">
+        <button id="close-menu" class="absolute top-6 right-6 text-2xl text-neutral-400 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <a href="#about" class="mobile-link text-neutral-300 hover:text-white">About</a>
+        <a href="#services" class="mobile-link text-neutral-300 hover:text-white">Services</a>
+        <a href="#work" class="mobile-link text-neutral-300 hover:text-white">Work</a>
+        <a href="#motion" class="mobile-link text-neutral-300 hover:text-white">Motion</a>
+        <a href="#uiux" class="mobile-link text-neutral-300 hover:text-white">UI/UX</a>
+        <a href="#process" class="mobile-link text-neutral-300 hover:text-white">Process</a>
+        <a href="#contact" class="mobile-link px-6 py-3 rounded-full bg-indigo-600 text-white font-medium text-lg">LET'S TALK →</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-28 pb-16 px-6 md:px-12 overflow-hidden">
+        <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- Left Column -->
+            <div class="lg:col-span-7 z-10">
+                <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-secondaryBg border border-white/10 mb-6">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs uppercase tracking-wider text-neutral-300 font-medium">Available for Creative Projects</span>
+                </div>
+
+                <div class="text-xs uppercase tracking-widest text-indigo-400 font-semibold mb-3">CREATIVE DESIGNER</div>
+                
+                <h1 class="text-4xl sm:text-6xl xl:text-7xl font-heading font-bold tracking-tight leading-[1.1] mb-6">
+                    I CREATE <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-white">VISUALS THAT</span><br>
+                    MAKE BRANDS <br>
+                    STAND OUT<span class="text-indigo-500">.</span>
+                </h1>
+
+                <p class="text-neutral-400 text-lg md:text-xl max-w-xl font-normal leading-relaxed mb-8">
+                    “Graphic designer, video editor, motion graphics artist and UI/UX designer creating visual experiences that connect brands with people.”
+                </p>
+
+                <div class="flex flex-wrap gap-4 items-center">
+                    <a href="#work" class="px-8 py-4 rounded-full bg-indigo-600 text-white font-medium hover:bg-indigo-500 transition-all duration-300 shadow-lg shadow-indigo-600/30 flex items-center space-x-2">
+                        <span>VIEW MY WORK</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a href="#contact" class="px-8 py-4 rounded-full bg-secondaryBg border border-white/10 text-white font-medium hover:bg-neutral-800 transition-all duration-300">
+                        LET'S WORK TOGETHER
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Column - Interactive 3D Canvas Visual -->
+            <div class="lg:col-span-5 relative flex items-center justify-center">
+                <div id="hero-canvas-container" class="w-full h-[400px] md:h-[500px] rounded-3xl bg-secondaryBg/40 border border-white/5 relative overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-indigo-500/10 via-transparent to-purple-500/10 pointer-events-none"></div>
+                    <!-- ThreeJS Canvas goes here -->
+                    <div class="absolute bottom-6 left-6 right-6 p-4 rounded-xl bg-darkBg/80 backdrop-blur-md border border-white/10 flex items-center justify-between text-xs text-neutral-400">
+                        <span>INTERACTIVE 3D ARTWORK</span>
+                        <span class="text-indigo-400 font-mono">MOVE MOUSE</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Marquee Skills Section -->
+    <div class="py-10 bg-secondaryBg border-y border-white/5 overflow-hidden">
+        <div class="animate-marquee flex space-x-12 whitespace-nowrap text-neutral-400 font-heading text-xl md:text-2xl font-bold uppercase tracking-wider">
+            <span>Adobe Photoshop</span>
+            <span class="text-indigo-500">•</span>
+            <span>Adobe Illustrator</span>
+            <span class="text-indigo-500">•</span>
+            <span>Motion Graphics</span>
+            <span class="text-indigo-500">•</span>
+            <span>UI/UX Design</span>
+            <span class="text-indigo-500">•</span>
+            <span>Video Editing</span>
+            <span class="text-indigo-500">•</span>
+            <span>Figma Master</span>
+            <span class="text-indigo-500">•</span>
+            <span>Brand Identity</span>
+            <span class="text-indigo-500">•</span>
+            <span>Adobe After Effects</span>
+            <span class="text-indigo-500">•</span>
+            <span>Creative Direction</span>
+            <span class="text-indigo-500">•</span>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="py-28 px-6 md:px-12 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-xs uppercase tracking-widest text-indigo-400 font-semibold mb-3">ABOUT ME</div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-20">
+                <div class="lg:col-span-6">
+                    <h2 class="text-3xl md:text-5xl font-heading font-bold leading-tight">
+                        DESIGN IS NOT <br>
+                        JUST WHAT I DO. <br>
+                        <span class="text-neutral-500">IT'S HOW I THINK.</span>
+                    </h2>
+                </div>
+                <div class="lg:col-span-6 text-neutral-300 text-lg leading-relaxed space-y-6">
+                    <p>
+                        Hi, I'm Rakesh Das, a creative designer focused on building powerful visual experiences through graphic design, branding, video editing, motion graphics and UI/UX design.
+                    </p>
+                    <p>
+                        I enjoy transforming ideas into clean, engaging and memorable visual experiences. From social media creatives and brand identities to cinematic videos, motion graphics and modern interfaces, I work across multiple creative disciplines.
+                    </p>
+                    <div class="pt-4">
+                        <a href="#contact" class="inline-flex items-center space-x-2 text-indigo-400 font-semibold hover:text-indigo-300 group">
+                            <span>MORE ABOUT ME</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Animated Statistics Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="p-8 rounded-2xl bg-secondaryBg border border-white/5 card-hover-border">
+                    <div class="text-4xl md:text-6xl font-heading font-bold text-white mb-2 count-up" data-target="2">02+</div>
+                    <div class="text-sm text-neutral-400 font-medium">Years Experience</div>
+                </div>
+                <div class="p-8 rounded-2xl bg-secondaryBg border border-white/5 card-hover-border">
+                    <div class="text-4xl md:text-6xl font-heading font-bold text-white mb-2 count-up" data-target="100">100+</div>
+                    <div class="text-sm text-neutral-400 font-medium">Creative Projects</div>
+                </div>
+                <div class="p-8 rounded-2xl bg-secondaryBg border border-white/5 card-hover-border">
+                    <div class="text-4xl md:text-6xl font-heading font-bold text-white mb-2 count-up" data-target="5">05+</div>
+                    <div class="text-sm text-neutral-400 font-medium">Creative Skills</div>
+                </div>
+                <div class="p-8 rounded-2xl bg-secondaryBg border border-white/5 card-hover-border">
+                    <div class="text-4xl md:text-6xl font-heading font-bold text-white mb-2">∞</div>
+                    <div class="text-sm text-neutral-400 font-medium">Ideas & Innovations</div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Services / Expertise Section -->
+    <section id="services" class="py-28 px-6 md:px-12 bg-secondaryBg/50 border-t border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16">
+                <div>
+                    <div class="text-xs uppercase tracking-widest text-indigo-400 font-semibold mb-3">EXPERTISE</div>
+                    <h2 class="text-3xl md:text-5xl font-heading font-bold">WHAT I DO</h2>
+                </div>
+                <p class="text-neutral-400 max-w-md mt-4 md:mt-0 text-sm md:text-base">
+                    Comprehensive creative solutions tailored to elevate your brand presence across digital and physical mediums.
+                </p>
+            </div>
+
+            <!-- Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Card 01 -->
+                <div class="p-8 rounded-3xl bg-cardBg border border-white/5 card-hover-border transition-all duration-300 group hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-xl mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                        <i class="fa-solid fa-pen-nib"></i>
+                    </div>
+                    <div class="text-xs font-mono text-neutral-500 mb-2">01 / SERVICE</div>
+                    <h3 class="text-2xl font-heading font-bold mb-3 text-white">GRAPHIC DESIGN</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">
+                        Branding, posters, social media creatives, banners, advertisements and visual communication designed to convert.
+                    </p>
+                </div>
+
+                <!-- Card 02 -->
+                <div class="p-8 rounded-3xl bg-cardBg border border-white/5 card-hover-border transition-all duration-300 group hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-xl mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                        <i class="fa-solid fa-clapperboard"></i>
+                    </div>
+                    <div class="text-xs font-mono text-neutral-500 mb-2">02 / SERVICE</div>
+                    <h3 class="text-2xl font-heading font-bold mb-3 text-white">VIDEO EDITING</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">
+                        Cinematic editing, promotional videos, reels, YouTube videos and storytelling that captures audience attention instantly.
+                    </p>
+                </div>
+
+                <!-- Card 03 -->
+                <div class="p-8 rounded-3xl bg-cardBg border border-white/5 card-hover-border transition-all duration-300 group hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-xl mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div class="text-xs font-mono text-neutral-500 mb-2">03 / SERVICE</div>
+                    <h3 class="text-2xl font-heading font-bold mb-3 text-white">MOTION GRAPHICS</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">
+                        Animated typography, logo animation, promotional motion graphics, transitions and visual effects with high production value.
+                    </p>
+                </div>
+
+                <!-- Card 04 -->
+                <div class="p-8 rounded-3xl bg-cardBg border border-white/5 card-hover-border transition-all duration-300 group hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-xl mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                        <i class="fa-solid fa-desktop"></i>
+                    </div>
+                    <div class="text-xs font-mono text-neutral-500 mb-2">04 / SERVICE</div>
+                    <h3 class="text-2xl font-heading font-bold mb-3 text-white">UI/UX DESIGN</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">
+                        Modern interfaces, user experiences, landing pages, dashboards and responsive digital products built for engagement.
+                    </p>
+                </div>
+
+                <!-- Card 05 -->
+                <div class="p-8 rounded-3xl bg-cardBg border border-white/5 card-hover-border transition-all duration-300 group hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-xl mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                        <i class="fa-brands fa-figma"></i>
+                    </div>
+                    <div class="text-xs font-mono text-neutral-500 mb-2">05 / SERVICE</div>
+                    <h3 class="text-2xl font-heading font-bold mb-3 text-white">FIGMA DESIGN</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">
+                        Wireframes, prototypes, design systems, website designs and interactive prototypes crafted with precision.
+                    </p>
+                </div>
+
+                <!-- Card 06 -->
+                <div class="p-8 rounded-3xl bg-cardBg border border-white/5 card-hover-border transition-all duration-300 group hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-xl mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                        <i class="fa-solid fa-gem"></i>
+                    </div>
+                    <div class="text-xs font-mono text-neutral-500 mb-2">06 / SERVICE</div>
+                    <h3 class="text-2xl font-heading font-bold mb-3 text-white">BRAND IDENTITY</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">
+                        Logo design, visual identity, typography, color systems and complete brand experiences that stand out in the market.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Selected Work / Portfolio Section -->
+    <section id="work" class="py-28 px-6 md:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+                <div>
+                    <div class="text-xs uppercase tracking-widest text-indigo-400 font-semibold mb-3">PORTFOLIO</div>
+                    <h2 class="text-3xl md:text-5xl font-heading font-bold">SELECTED WORK</h2>
+                </div>
+                <p class="text-neutral-400 max-w-md mt-4 md:mt-0">
+                    “A collection of ideas, designs and visual experiences.”
+                </p>
+            </div>
+
+            <!-- Portfolio Filter Categories -->
+            <div class="flex flex-wrap gap-3 mb-12" id="portfolio-filters">
+                <button class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium bg-indigo-600 text-white transition-all" data-filter="all">ALL</button>
+                <button class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium bg-secondaryBg text-neutral-400 hover:text-white border border-white/5 transition-all" data-filter="graphic">GRAPHIC DESIGN</button>
+                <button class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium bg-secondaryBg text-neutral-400 hover:text-white border border-white/5 transition-all" data-filter="branding">BRANDING</button>
+                <button class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium bg-secondaryBg text-neutral-400 hover:text-white border border-white/5 transition-all" data-filter="video">VIDEO</button>
+                <button class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium bg-secondaryBg text-neutral-400 hover:text-white border border-white/5 transition-all" data-filter="motion">MOTION</button>
+                <button class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium bg-secondaryBg text-neutral-400 hover:text-white border border-white/5 transition-all" data-filter="uiux">UI/UX</button>
+                <button class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium bg-secondaryBg text-neutral-400 hover:text-white border border-white/5 transition-all" data-filter="figma">FIGMA</button>
+            </div>
+
+            <!-- Asymmetrical Masonry Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6" id="portfolio-grid">
+                
+                <!-- Project 1 -->
+                <div class="portfolio-item md:col-span-8 group relative rounded-3xl overflow-hidden bg-secondaryBg border border-white/5 aspect-[16/10]" data-category="branding graphic">
+                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop" alt="Brand Identity" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkBg via-darkBg/30 to-transparent opacity-80 group-hover:opacity-95 transition-opacity"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-8 flex flex-col justify-end">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs uppercase tracking-widest text-indigo-400 font-semibold">Brand Identity / Luxury</span>
+                            <span class="text-xs text-neutral-400 font-mono">2026</span>
+                        </div>
+                        <h3 class="text-2xl md:text-3xl font-heading font-bold text-white group-hover:text-indigo-300 transition-colors">Brand Identity — Luxury Brand</h3>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="portfolio-item md:col-span-4 group relative rounded-3xl overflow-hidden bg-secondaryBg border border-white/5 aspect-[4/5]" data-category="graphic">
+                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=800&auto=format&fit=crop" alt="Real Estate Campaign" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkBg via-darkBg/30 to-transparent opacity-80 group-hover:opacity-95 transition-opacity"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-8 flex flex-col justify-end">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs uppercase tracking-widest text-indigo-400 font-semibold">Social Media</span>
+                            <span class="text-xs text-neutral-400 font-mono">2026</span>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-heading font-bold text-white group-hover:text-indigo-300 transition-colors">Social Media Campaign — Real Estate</h3>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="portfolio-item md:col-span-4 group relative rounded-3xl overflow-hidden bg-secondaryBg border border-white/5 aspect-[4/5]" data-category="video">
+                    <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=800&auto=format&fit=crop" alt="YouTube Creative" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkBg via-darkBg/30 to-transparent opacity-80 group-hover:opacity-95 transition-opacity"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-8 flex flex-col justify-end">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs uppercase tracking-widest text-indigo-400 font-semibold">Video Editing</span>
+                            <span class="text-xs text-neutral-400 font-mono">2025</span>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-heading font-bold text-white group-hover:text-indigo-300 transition-colors">YouTube Creative — Media</h3>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="portfolio-item md:col-span-8 group relative rounded-3xl overflow-hidden bg-secondaryBg border border-white/5 aspect-[16/10]" data-category="motion">
+                    <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1200&auto=format&fit=crop" alt="Motion Graphics" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkBg via-darkBg/30 to-transparent opacity-80 group-hover:opacity-95 transition-opacity"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-8 flex flex-col justify-end">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs uppercase tracking-widest text-indigo-400 font-semibold">Motion Graphics</span>
+                            <span class="text-xs text-neutral-400 font-mono">2026</span>
+                        </div>
+                        <h3 class="text-2xl md:text-3xl font-heading font-bold text-white group-hover:text-indigo-300 transition-colors">Motion Graphics — Promotional Video</h3>
+                    </div>
+                </div>
+
+                <!-- Project 5 -->
+                <div class="portfolio-item md:col-span-6 group relative rounded-3xl overflow-hidden bg-secondaryBg border border-white/5 aspect-[16/9]" data-category="uiux">
+                    <img src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?q=80&w=1000&auto=format&fit=crop" alt="UI/UX Website" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkBg via-darkBg/30 to-transparent opacity-80 group-hover:opacity-95 transition-opacity"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-8 flex flex-col justify-end">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs uppercase tracking-widest text-indigo-400 font-semibold">UI/UX Design</span>
+                            <span class="text-xs text-neutral-400 font-mono">2026</span>
+                        </div>
+                        <h3 class="text-2xl font-heading font-bold text-white group-hover:text-indigo-300 transition-colors">UI/UX Website — Creative Agency</h3>
+                    </div>
+                </div>
+
+                <!-- Project 6 -->
+                <div class="portfolio-item md:col-span-6 group relative rounded-3xl overflow-hidden bg-secondaryBg border border-white/5 aspect-[16/9]" data-category="figma">
+                    <img src="https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=1000&auto=format&fit=crop" alt="Figma Website Design" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkBg via-darkBg/30 to-transparent opacity-80 group-hover:opacity-95 transition-opacity"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-8 flex flex-col justify-end">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs uppercase tracking-widest text-indigo-400 font-semibold">Figma Design</span>
+                            <span class="text-xs text-neutral-400 font-mono">2026</span>
+                        </div>
+                        <h3 class="text-2xl font-heading font-bold text-white group-hover:text-indigo-300 transition-colors">Figma Website Design — Digital Product</h3>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Project Section -->
+    <section class="py-28 px-6 md:px-12 bg-secondaryBg border-y border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-xs uppercase tracking-widest text-indigo-400 font-semibold mb-3">SPOTLIGHT</div>
+            <h2 class="text-3xl md:text-5xl font-heading font-bold mb-12">FEATURED PROJECT</h2>
+
+            <div class="rounded-3xl overflow-hidden bg-cardBg border border-white/5 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 relative aspect-[16/9] overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?q=80&w=1200&auto=format&fit=crop" alt="Featured Project" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-darkBg/20 flex items-center justify-center">
+                        <div class="w-16 h-16 rounded-full bg-indigo-600/90 text-white flex items-center justify-center text-xl shadow-lg shadow-indigo-600/50 backdrop-blur-sm">
+                            <i class="fa-solid fa-play ml-1"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-5 p-8 lg:p-12 flex flex-col justify-center">
+                    <span class="text-xs font-mono text-indigo-400 mb-2">CASE STUDY • 2026</span>
+                    <h3 class="text-3xl font-heading font-bold mb-4 text-white">NEXUS IMMERSIVE REBRAND</h3>
+                    <p class="text-neutral-400 text-sm mb-6 leading-relaxed">
+                        A comprehensive brand overhaul combining cinematic motion graphics, immersive 3D typography, and a lightning-fast responsive UI/UX system.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4 mb-8 text-xs font-mono text-neutral-300 border-y border-white/5 py-4">
+                        <div><span class="text-neutral-500 block mb-1">CREATIVE DIRECTION</span> Rakesh Das</div>
+                        <div><span class="text-neutral-500 block mb-1">DESIGN & MOTION</span> Rakesh Das</div>
+                    </div>
+                    <a href="#contact" class="inline-flex items-center space-x-2 text-indigo-400 font-semibold hover:text-indigo-300 group">
+                        <span>VIEW CASE STUDY</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Motion / Video Showcase Section -->
+    <section id="motion" class="py-28 px-6 md:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-xs uppercase tracking-widest text-indigo-400 font-semibold mb-3">CINEMATIC REELS</div>
+            <h2 class="text-3xl md:text-5xl font-heading font-bold mb-12">DESIGN IN MOTION</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Video Item 1 -->
+                <div class="rounded-3xl overflow-hidden bg-secondaryBg border border-white/5 group relative aspect-[4/5]">
+                    <img src="https://images.unsplash.com/photo-1536240478700-b869070f9279?q=80&w=800&auto=format&fit=crop" alt="Motion Reel" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-darkBg/40 group-hover:bg-darkBg/20 transition-colors flex items-center justify-center">
+                        <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-play ml-0.5"></i>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-darkBg to-transparent">
+                        <span class="text-xs font-mono text-indigo-400">01 / REEL</span>
+                        <h4 class="text-xl font-heading font-bold text-white mt-1">Brand Motion Reel 2026</h4>
+                    </div>
+                </div>
+
+                <!-- Video Item 2 -->
+                <div class="rounded-3xl overflow-hidden bg-secondaryBg border border-white/5 group relative aspect-[4/5]">
+                    <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=800&auto=format&fit=crop" alt="Cinematic Edit" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-darkBg/40 group-hover:bg-darkBg/20 transition-colors flex items-center justify-center">
+                        <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-play ml-0.5"></i>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-darkBg to-transparent">
+                        <span class="text-xs font-mono text-indigo-400">02 / REEL</span>
+                        <h4 class="text-xl font-heading font-bold text-white mt-1">Cinematic Commercial Edit</h4>
+                    </div>
+                </div>
+
+                <!-- Video Item 3 -->
+                <div class="rounded-3xl overflow-hidden bg-secondaryBg border border-white/5 group relative aspect-[4/5]">
+                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop" alt="Logo Animation" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-darkBg/40 group-hover:bg-darkBg/20 transition-colors flex items-center justify-center">
+                        <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-play ml-0.5"></i>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-darkBg to-transparent">
+                        <span class="text-xs font-mono text-indigo-400">03 / REEL</span>
+                        <h4 class="text-xl font-heading font-bold text-white mt-1">Logo & Typography Stings</h4>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- UI/UX + Figma Section -->
+    <section id="uiux" class="py-28 px-6 md:px-12 bg-secondaryBg border-y border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-16">
+                <div class="lg:col-span-7">
+                    <div class="text-xs uppercase tracking-widest text-indigo-400 font-semibold mb-3">DIGITAL PRODUCTS</div>
+                    <h2 class="text-3xl md:text-5xl font-heading font-bold leading-tight">
+                        FROM IDEA <br>
+                        <span class="text-neutral-500">TO INTERFACE.</span>
+                    </h2>
+                </div>
+                <div class="lg:col-span-5 text-neutral-400 text-sm md:text-base leading-relaxed">
+                    Crafting clean, accessible, and high-converting user interfaces using Figma and modern design systems. Every interaction is carefully mapped out for maximum engagement.
+                </div>
+            </div>
+
+            <!-- Process Flow -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-16">
+                <div class="p-6 rounded-2xl bg-cardBg border border-white/5 text-center">
+                    <div class="text-indigo-400 font-mono text-xs mb-2">01</div>
+                    <div class="font-heading font-bold text-white text-sm">RESEARCH</div>
+                </div>
+                <div class="p-6 rounded-2xl bg-cardBg border border-white/5 text-center">
+                    <div class="text-indigo-400 font-mono text-xs mb-2">02</div>
+                    <div class="font-heading font-bold text-white text-sm">WIREFRAME</div>
+                </div>
+                <div class="p-6 rounded-2xl bg-cardBg border border-white/5 text-center">
+                    <div class="text-indigo-400 font-mono text-xs mb-2">03</div>
+                    <div class="font-heading font-bold text-white text-sm">DESIGN</div>
+                </div>
+                <div class="p-6 rounded-2xl bg-cardBg border border-white/5 text-center">
+                    <div class="text-indigo-400 font-mono text-xs mb-2">04</div>
+                    <div class="font-heading font-bold text-white text-sm">PROTOTYPE</div>
+                </div>
+                <div class="p-6 rounded-2xl bg-cardBg border border-white/5 text-center col-span-2 md:col-span-1">
+                    <div class="text-indigo-400 font-mono text-xs mb-2">05</div>
+                    <div class="font-heading font-bold text-white text-sm">DELIVERY</div>
+                </div>
+            </div>
+
+            <!-- UI Showcase Gallery -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="rounded-2xl overflow-hidden bg-cardBg border border-white/5 aspect-[4/3]">
+                    <img src="https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?q=80&w=800&auto=format&fit=crop" alt="Website UI" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                </div>
+                <div class="rounded-2xl overflow-hidden bg-cardBg border border-white/5 aspect-[4/3]">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop" alt="Dashboard UI" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                </div>
+                <div class="rounded-2xl overflow-hidden bg-cardBg border border-white/5 aspect-[4/3]">
+                    <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=800&auto=format&fit=crop" alt="Mobile App UI" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Creative Process Timeline -->
+    <section id="process" class="py-28 px-6 md:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-xs uppercase tracking-widest text-indigo-400 font-semibold mb-3">WORKFLOW</div>
+            <h2 class="text-3xl md:text-5xl font-heading font-bold mb-16">MY CREATIVE PROCESS</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+                
+                <div class="p-8 rounded-3xl bg-secondaryBg border border-white/5 relative group hover:border-indigo-500/50 transition-colors">
+                    <div class="text-3xl font-heading font-bold text-indigo-400 mb-4">01</div>
+                    <h3 class="text-xl font-heading font-bold mb-2 text-white">DISCOVER</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">Understand the brand, target audience and project objective.</p>
+                </div>
+
+                <div class="p-8 rounded-3xl bg-secondaryBg border border-white/5 relative group hover:border-indigo-500/50 transition-colors">
+                    <div class="text-3xl font-heading font-bold text-indigo-400 mb-4">02</div>
+                    <h3 class="text-xl font-heading font-bold mb-2 text-white">DEFINE</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">Create the visual direction and design strategy roadmap.</p>
+                </div>
+
+                <div class="p-8 rounded-3xl bg-secondaryBg border border-white/5 relative group hover:border-indigo-500/50 transition-colors">
+                    <div class="text-3xl font-heading font-bold text-indigo-400 mb-4">03</div>
+                    <h3 class="text-xl font-heading font-bold mb-2 text-white">DESIGN</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">Turn creative ideas into high-fidelity visual concepts.</p>
+                </div>
+
+                <div class="p-8 rounded-3xl bg-secondaryBg border border-white/5 relative group hover:border-indigo-500/50 transition-colors">
+                    <div class="text-3xl font-heading font-bold text-indigo-400 mb-4">04</div>
+                    <h3 class="text-xl font-heading font-bold mb-2 text-white">REFINE</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">Improve details, typography, composition and motion dynamics.</p>
+                </div>
+
+                <div class="p-8 rounded-3xl bg-secondaryBg border border-white/5 relative group hover:border-indigo-500/50 transition-colors">
+                    <div class="text-3xl font-heading font-bold text-indigo-400 mb-4">05</div>
+                    <h3 class="text-xl font-heading font-bold mb-2 text-white">DELIVER</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">Deliver polished, production-ready creative assets on time.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="py-28 px-6 md:px-12 bg-secondaryBg border-t border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-xs uppercase tracking-widest text-indigo-400 font-semibold mb-3">TESTIMONIALS</div>
+            <h2 class="text-3xl md:text-5xl font-heading font-bold mb-16">WHAT PEOPLE SAY</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <div class="p-8 rounded-3xl bg-cardBg border border-white/5 flex flex-col justify-between">
+                    <p class="text-neutral-300 text-base leading-relaxed mb-8">
+                        “Rakesh transformed our entire brand identity and social media presence. His grasp of motion graphics and visual storytelling is world-class.”
+                    </p>
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-full bg-neutral-700 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop" alt="Client" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h4 class="font-heading font-bold text-white text-sm">Sarah Jenkins</h4>
+                            <p class="text-xs text-neutral-400">Marketing Director, Veloce</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-8 rounded-3xl bg-cardBg border border-white/5 flex flex-col justify-between">
+                    <p class="text-neutral-300 text-base leading-relaxed mb-8">
+                        “Working with Rakesh on our UI/UX redesign was seamless. He delivered high-end Figma prototypes ahead of schedule with immaculate attention to detail.”
+                    </p>
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-full bg-neutral-700 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop" alt="Client" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h4 class="font-heading font-bold text-white text-sm">Marcus Vance</h4>
+                            <p class="text-xs text-neutral-400">Founder, Nexus Tech</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-8 rounded-3xl bg-cardBg border border-white/5 flex flex-col justify-between">
+                    <p class="text-neutral-300 text-base leading-relaxed mb-8">
+                        “The video editing and promotional motion graphics Rakesh produced for our product launch generated massive engagement. Absolute master of his craft.”
+                    </p>
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-full bg-neutral-700 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=200&auto=format&fit=crop" alt="Client" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h4 class="font-heading font-bold text-white text-sm">Elena Rostova</h4>
+                            <p class="text-xs text-neutral-400">Creative Lead, Lumina Studio</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-28 px-6 md:px-12 relative overflow-hidden">
+        <div class="max-w-5xl mx-auto text-center relative z-10">
+            <div class="text-xs uppercase tracking-widest text-indigo-400 font-semibold mb-3">GET IN TOUCH</div>
+            <h2 class="text-4xl md:text-6xl font-heading font-bold tracking-tight mb-6">
+                HAVE AN IDEA?<br>
+                <span class="text-indigo-400">LET'S CREATE IT.</span>
+            </h2>
+            <p class="text-neutral-400 text-lg max-w-xl mx-auto mb-10">
+                “Have a project, brand or idea in mind? Let's turn it into something people remember.”
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-4 mb-16">
+                <a href="mailto:your-email@example.com" class="px-8 py-4 rounded-full bg-indigo-600 text-white font-medium hover:bg-indigo-500 transition-all duration-300 shadow-lg shadow-indigo-600/30 flex items-center space-x-2">
+                    <span>START A PROJECT</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <a href="mailto:your-email@example.com" class="px-8 py-4 rounded-full bg-secondaryBg border border-white/10 text-white font-medium hover:bg-neutral-800 transition-all duration-300">
+                    EMAIL ME →
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 pt-12 border-t border-white/10 text-left">
+                <div>
+                    <span class="text-xs text-neutral-500 block mb-1">EMAIL</span>
+                    <a href="mailto:your-email@example.com" class="text-sm font-medium text-white hover:text-indigo-400 transition-colors">officialrakeshdesigns@gmail.com</a>
+                </div>
+                <div>
+                    <span class="text-xs text-neutral-500 block mb-1">INSTAGRAM</span>
+                    <a href="#" class="text-sm font-medium text-white hover:text-indigo-400 transition-colors">@yourusername</a>
+                </div>
+                <div>
+                    <span class="text-xs text-neutral-500 block mb-1">BEHANCE</span>
+                    <a href="#" class="text-sm font-medium text-white hover:text-indigo-400 transition-colors">yourusername</a>
+                </div>
+                <div>
+                    <span class="text-xs text-neutral-500 block mb-1">LINKEDIN</span>
+                    <a href="#" class="text-sm font-medium text-white hover:text-indigo-400 transition-colors">yourusername</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-6 md:px-12 bg-secondaryBg border-t border-white/5">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+                <a href="#" class="text-2xl font-heading font-bold tracking-tight text-white">RDS<span class="text-indigo-500">.</span></a>
+                <p class="text-xs text-neutral-400 mt-2">Creative Designer • Visual Storyteller • Digital Creator</p>
+            </div>
+            <div class="text-xs text-neutral-500 text-center md:text-right">
+                <p>© 2026 Rakesh Das. All Rights Reserved.</p>
+                <p class="mt-1">Designed & Crafted by Rakesh Das</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Implementation -->
+    <script>
+        // 1. Loading Screen Animation
+        window.addEventListener('load', () => {
+            const loadingScreen = document.getElementById('loading-screen');
+            const loadingBar = document.getElementById('loading-bar');
+            const loadingText = document.getElementById('loading-text');
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 15) + 5;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loadingScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            loadingScreen.style.display = 'none';
+                        }, 700);
+                    }, 400);
+                }
+                loadingBar.style.width = progress + '%';
+                loadingText.innerText = progress + '%';
+            }, 50);
+        });
+
+        // 2. Custom Cursor Follower
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            cursorDot.style.transform = `translate(${posX}px, ${posY}px) translate(-50%, -50%)`;
+            cursorOutline.style.transform = `translate(${posX}px, ${posY}px) translate(-50%, -50%)`;
+        });
+
+        // 3. Mobile Menu Toggle
+        const menuBtn = document.getElementById('menu-btn');
+        const closeMenu = document.getElementById('close-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('opacity-0', 'pointer-events-none');
+        });
+
+        closeMenu.addEventListener('click', () => {
+            mobileMenu.classList.add('opacity-0', 'pointer-events-none');
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('opacity-0', 'pointer-events-none');
+            });
+        });
+
+        // 4. Portfolio Filter System
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const portfolioItems = document.querySelectorAll('.portfolio-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white');
+                    b.classList.add('bg-secondaryBg', 'text-neutral-400');
+                });
+                btn.classList.remove('bg-secondaryBg', 'text-neutral-400');
+                btn.classList.add('bg-indigo-600', 'text-white');
+
+                const filter = btn.getAttribute('data-filter');
+
+                portfolioItems.forEach(item => {
+                    const categories = item.getAttribute('data-category');
+                    if (filter === 'all' || categories.includes(filter)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // 5. Animated Counters
+        const counters = document.querySelectorAll('.count-up');
+        let animated = false;
+
+        window.addEventListener('scroll', () => {
+            const aboutSection = document.getElementById('about');
+            const sectionPos = aboutSection.getBoundingClientRect().top;
+            const screenPos = window.innerHeight / 1.3;
+
+            if (sectionPos < screenPos && !animated) {
+                animated = true;
+                counters.forEach(counter => {
+                    const target = +counter.getAttribute('data-target');
+                    let count = 0;
+                    const speed = target / 30;
+
+                    const updateCount = () => {
+                        count += speed;
+                        if (count < target) {
+                            counter.innerText = Math.ceil(count) + '+';
+                            setTimeout(updateCount, 40);
+                        } else {
+                            counter.innerText = target + '+';
+                        }
+                    };
+                    updateCount();
+                });
+            }
+        });
+
+        // 6. Three.js Hero 3D Abstract Visual
+        const container = document.getElementById('hero-canvas-container');
+        if (container) {
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // Create Torus Knot / Abstract shape representing creative disciplines
+            const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
+            const material = new THREE.MeshStandardMaterial({ 
+                color: 0x6366f1, 
+                roughness: 0.3, 
+                metalness: 0.8,
+                wireframe: false 
+            });
+            const torusKnot = new THREE.Mesh(geometry, material);
+            scene.add(torusKnot);
+
+            // Add lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 1);
+            scene.add(ambientLight);
+
+            const pointLight = new THREE.PointLight(0x818cf8, 3, 50);
+            pointLight.position.set(20, 20, 20);
+            scene.add(pointLight);
+
+            camera.position.z = 30;
+
+            // Mouse interaction
+            let mouseX = 0;
+            let mouseY = 0;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX / window.innerWidth) - 0.5;
+                mouseY = (event.clientY / window.innerHeight) - 0.5;
+            });
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+
+                torusKnot.rotation.x += 0.005 + mouseY * 0.05;
+                torusKnot.rotation.y += 0.007 + mouseX * 0.05;
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+    </script>
+</body>
+</html>
